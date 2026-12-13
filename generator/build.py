@@ -2,11 +2,13 @@
 import os, re, json, html as H, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import doctrine as D
+from wheel_data import data_script
 from content import *
 OUT='/workspace/avalon-creed-site'
 PAGES=[]
 import shutil
 for old in ('creed','order'): shutil.rmtree(OUT+'/'+old,ignore_errors=True)
+for old in ('js',): shutil.rmtree(OUT+'/'+old,ignore_errors=True)
 shutil.copytree(os.path.dirname(os.path.abspath(__file__))+'/static',OUT,dirs_exist_ok=True)
 
 NAV=[('Avalon','/avalon/'),('The Way','/way/'),('FAQ','/faq/'),('Where We Stand','/positions/'),('Paladinium','/paladinium/'),('Contact','/contact/')]
@@ -69,7 +71,7 @@ def doc(path,title,desc,body,section=None,fname='index.html'):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/assets/favicon-32.png" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 {FONTS}
-<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/styles.css">{'<link rel="stylesheet" href="/css/virtue-wheel.css">' if 'id="vwheel"' in body else ''}
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -205,6 +207,7 @@ inner('/way/','way','The Way','To follow the Way is to live in accordance with t
  pillars(PILLARS3)+
  '<p class="measure">The Way is what Avalon calls its creed. It is to train the body, sharpen the mind, fortify the spirit, and stand ready to protect what is good. The Code sets the standard, the Virtues describe the character, and the Tenets set out the beliefs and daily practice.</p>'+
  cards([('The Code','The Avalon Code of Chivalry: eleven obligations, each explained.','/way/code/','The standard'),('The Virtues','Eight Arch Virtues and their pillar virtues: thirty-two in all.','/way/virtues/','The character'),('The Tenets','The beliefs, daily practices, and standards of Avalon.','/way/tenets/','The practice')])+
+ '<div class="creed-panel vw-teaser"><p class="kicker">Interactive</p><p>Explore the thirty-two virtues of the Way on the virtue wheel: eight Arch Virtues, each with three pillar virtues beside it.</p><p><a class="textlink" href="/way/virtues/#wheel">Open the virtue wheel</a></p></div>'+
  '<div class="creed-panel"><p class="kicker">A creed to live by</p><p>The Way is a creed and a way of life, and Avalon is the body that holds it. For some Avalon is a religion, and it is registered as a religion and a church so that the Way may be followed, and developed, freely. For others it is a calling and a discipline. What you do matters more to the Way than what you profess.</p><p><a class="textlink" href="/avalon/#religion">Why Avalon is a religion</a></p></div>',
  eyebrow='The creed of Avalon')
 
@@ -218,7 +221,16 @@ for (a,b),ps in groups:
     vh+=f'<section class="arch" id="{a.lower()}"><details><summary><span class="t-lg">{a}</span></summary>{b}</details>'
     vh+='<p class="pillar-label">Pillar virtues</p><div class="pillar-virtues">'+''.join(f'<details id="{p.lower()}"><summary><span class="t-sm">{p}</span></summary>{pb}</details>' for p,pb in ps)+'</div></section>'
 vh+='</div>'+KNIGHT_NOTE
-inner('/way/virtues/','way','The Virtues','Eight Arch Virtues, each with three pillar virtues. Courage is the first of all virtues.',vh)
+WHEEL=('<section class="vw-block" id="wheel" aria-labelledby="vw-h"><div class="vw-head"><p class="eyebrow">Interactive</p><h2 id="vw-h">The thirty-two virtues</h2>'
+ '<p class="measure">The eight Arch Virtues sit on the inner ring, and their pillar virtues beside them on the outer ring. Hover over or tap an Arch Virtue to light its pillar virtues; choose any virtue to read its meaning. Pillar virtues are related to their Arch Virtue, not lesser than it.</p></div>'
+ '<div class="vlayout"><div><div class="vw" id="vwheel" role="group" aria-label="Virtue wheel: the eight Arch Virtues on the inner ring, their pillar virtues on the outer ring">'
+ '<svg class="vw-rings" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.6" fill="none" style="stroke:color-mix(in srgb,var(--gold) 35%,transparent)" stroke-width=".25"/><circle cx="50" cy="50" r="35.5" fill="none" style="stroke:color-mix(in srgb,var(--gold) 30%,transparent)" stroke-width=".2"/><circle cx="50" cy="50" r="31" fill="none" style="stroke:color-mix(in srgb,var(--seal) 70%,transparent)" stroke-width=".5" stroke-dasharray="1 1.5"/></svg>'
+ '<div class="vw-core"><picture><source type="image/webp" srcset="/assets/seal-192.webp 1x, /assets/seal-384.webp 2x"><img src="/assets/seal-192.png" srcset="/assets/seal-192.png 1x, /assets/seal-384.png 2x" width="192" height="192" alt=""></picture></div></div>'
+ '<p class="vw-legend" aria-hidden="true"><span class="li"><i></i>Arch Virtues · inner ring</span><span class="lo"><i></i>Pillar virtues · outer ring</span></p></div>'
+ '<div class="vcard" id="vcard" aria-live="polite"></div></div></section>'
+ +data_script(groups)+'<script src="/js/virtue-wheel.js" defer></script>'
+ +'<h2 class="vw-fallback-title" id="in-full">The virtues in full</h2>')
+inner('/way/virtues/','way','The Virtues','Eight Arch Virtues, each with three pillar virtues. Courage is the first of all virtues.',WHEEL+vh)
 
 inner('/way/tenets/','way','The Tenets','Some of the beliefs, practices, and rituals of Avalon: daily practice, readiness, protection, direction, self-forging, the standard, and the stand against chaos.',
  KNIGHT_NOTE+'<div class="doctrine">'+tenets_html+'</div>')
