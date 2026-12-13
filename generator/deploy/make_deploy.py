@@ -2,7 +2,7 @@
 import json,blake3,base64,os,sys
 branch,outjs=sys.argv[1],sys.argv[2]
 root='/workspace/avalon-creed-site'; man={}; pay=[]
-ct={'html':'text/html','css':'text/css','jpg':'image/jpeg','png':'image/png','webp':'image/webp','ico':'image/x-icon','txt':'text/plain'}
+ct={'html':'text/html','css':'text/css','jpg':'image/jpeg','png':'image/png','webp':'image/webp','ico':'image/x-icon','txt':'text/plain','js':'application/javascript'}
 for d,_,fs in os.walk(root):
   for f in fs:
     if f.startswith('_') or f.startswith('.'): continue

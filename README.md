@@ -48,3 +48,11 @@ Contact and joining go through orderofavalon.com.
 The Paladinium (`/paladinium/`) is the office of the Paladin. To publish, add a dict to `POSTS` in `generator/content.py`
 (newest first): `slug`, `title`, `date` (YYYY-MM-DD), `summary`, `body` (HTML paragraphs). Rebuild and deploy; the index
 and `/paladinium/<slug>/` are generated. With no posts, the index shows a "coming soon" notice.
+
+## Virtue wheel
+
+`/way/virtues/` opens with an interactive wheel (8 Arch Virtues on the inner ring, 24 pillar virtues on the outer ring),
+adapted from the School of Chivalry's wheel. `generator/wheel_data.py` builds its data at build time from this site's own
+virtue text (`doctrine.py`), so the wheel and the full text below it never differ. The full text is the no-JavaScript
+fallback (the wheel is hidden without JS). Assets: `static/js/virtue-wheel.js`, `static/css/virtue-wheel.css`.
+`generator/deploy/wheeltest.js` runs the click/overlap tests (puppeteer-core).
